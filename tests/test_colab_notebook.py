@@ -128,3 +128,14 @@ def test_google_drive_export_is_opt_in_for_run_all():
     assert "EXPORT_REPORT_TO_DRIVE = False" in source
     assert "if EXPORT_REPORT_TO_DRIVE:" in source
     assert source.index("if EXPORT_REPORT_TO_DRIVE:") < source.index("drive.mount(")
+
+def test_ollama_server_receives_only_allowlisted_runtime_environment():
+    source = _all_notebook_source()
+
+    assert "server_env = {" in source
+    assert "os.environ.copy()" not in source
+    assert '"CUDA_VISIBLE_DEVICES"' in source
+    assert 'server_env["OLLAMA_HOST"] = OLLAMA_HOST' in source
+    assert 'server_env["OLLAMA_MODELS"] = str(MODEL_DIR)' in source
+
+
