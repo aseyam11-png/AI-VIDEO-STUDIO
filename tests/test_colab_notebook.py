@@ -106,3 +106,25 @@ def test_ollama_processor_pattern_accepts_gpu_and_split_offload_only():
     assert processor_pattern.search("qwen3.5:0.8b abc123 1.3 GB 48%/52% CPU/GPU 4 minutes")
     cpu_only = processor_pattern.search("qwen3.5:0.8b abc123 1.3 GB 100% CPU 4 minutes")
     assert cpu_only and "GPU" not in cpu_only.group(0).upper()
+
+def test_colab_evidence_report_preserves_plan_and_prompt_fingerprint():
+    source = _all_notebook_source()
+
+    assert '"prompt_sha256": hashlib.sha256(' in source
+    assert '"creative_plan": plan' in source
+
+
+def test_google_drive_export_is_opt_in_for_run_all():
+    notebook = _load_notebook()
+    drive_cells = [
+        cell for cell in notebook["cells"]
+        if cell.get("cell_type") == "code"
+        and "Optional: copy only the report to Google Drive"
+        in "".join(cell.get("source", []))
+    ]
+
+    assert len(drive_cells) == 1
+    source = "".join(drive_cells[0]["source"])
+    assert "EXPORT_REPORT_TO_DRIVE = False" in source
+    assert "\\nif EXPORT_REPORT_TO_DRIVE:\\n" in source
+    assert "\\n    drive.mount(" in source
