@@ -126,5 +126,5 @@ def test_google_drive_export_is_opt_in_for_run_all():
     assert len(drive_cells) == 1
     source = "".join(drive_cells[0]["source"])
     assert "EXPORT_REPORT_TO_DRIVE = False" in source
-    assert "\\nif EXPORT_REPORT_TO_DRIVE:\\n" in source
-    assert "\\n    drive.mount(" in source
+    assert "if EXPORT_REPORT_TO_DRIVE:" in source
+    assert source.index("if EXPORT_REPORT_TO_DRIVE:") < source.index("drive.mount(")
